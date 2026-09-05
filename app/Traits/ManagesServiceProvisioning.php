@@ -7,6 +7,7 @@ use App\Models\Inbound;
 use App\Models\Plan;
 use App\Services\MarzbanService;
 use App\Services\XUIService;
+use App\Services\SanaeiService;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Log;
 
@@ -80,12 +81,12 @@ trait ManagesServiceProvisioning
                     return false;
                 }
 
-            } elseif ($panelType === 'xui') {
+            } elseif (in_array($panelType, ['xui', 'sanaei'], true)) {
                 $inboundId = $settings->get('xui_default_inbound_id');
                 if (!$inboundId) {
                     $this->handleProvisioningError('اینباند XUI در تنظیمات ست نشده.', $isTelegramContext); return false;
                 }
-                $xuiService = new XUIService($settings->get('xui_host'), $settings->get('xui_user'), $settings->get('xui_pass'));
+                $xuiService = new (in_array($panelType, ['sanaei'], true) ? SanaeiService::class : XUIService::class)($settings->get('xui_host'), $settings->get('xui_user'), $settings->get('xui_pass'));
                 if (!$xuiService->login()) {
                     $this->handleProvisioningError('خطا در لاگین به پنل X-UI.', $isTelegramContext); return false;
                 }

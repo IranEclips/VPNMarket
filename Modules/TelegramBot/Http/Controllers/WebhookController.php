@@ -7,6 +7,7 @@ use App\Models\Plan;
 use App\Models\Setting;
 use App\Models\TelegramBotSetting;
 use App\Services\XUIService;
+use App\Services\SanaeiService;
 use App\Models\User;
 use App\Services\MarzbanService;
 use App\Models\Inbound;
@@ -1259,7 +1260,7 @@ class WebhookController extends Controller
                     Log::error('Marzban user creation failed or subscription URL missing.', ['response' => $response]);
                     return null;
                 }
-            } elseif ($settings->get('panel_type') === 'xui') {
+            } elseif (in_array($settings->get('panel_type'), ['xui', 'sanaei'], true)) {
                 $inboundPanelId = (int) $settings->get('xui_default_inbound_id');
                 Log::info('XUI: Searching for inbound', ['panel_id' => $inboundPanelId]);
 
@@ -1616,12 +1617,12 @@ class WebhookController extends Controller
                     return null;
                 }
 
-            } elseif ($settings->get('panel_type') === 'xui') {
+            } elseif (in_array($settings->get('panel_type'), ['xui', 'sanaei'], true)) {
                 $inboundId = $settings->get('xui_default_inbound_id');
                 if (!$inboundId) throw new \Exception("XUI Inbound ID not set.");
 
 
-                $xui = new XUIService($settings->get('xui_host'), $settings->get('xui_user'), $settings->get('xui_pass'));
+                $xui = new (in_array($settings->get('panel_type'), ['sanaei'], true) ? SanaeiService::class : XUIService::class)($settings->get('xui_host'), $settings->get('xui_user'), $settings->get('xui_pass'));
 
                 // Placeholder: Logic to find and update XUI client
                 Log::warning('XUI user renewal (update/reset) needs specific implementation for your panel API.', ['username' => $uniqueUsername]);
@@ -2072,8 +2073,8 @@ class WebhookController extends Controller
                     throw new \Exception('خطا در ارتباط با پنل مرزبان.');
                 }
 
-            } elseif ($panelType === 'xui') {
-                $xuiService = new XUIService($settings->get('xui_host'), $settings->get('xui_user'), $settings->get('xui_pass'));
+            } elseif (in_array($panelType, ['xui', 'sanaei'], true)) {
+                $xuiService = new (in_array($settings->get('panel_type'), ['sanaei'], true) ? SanaeiService::class : XUIService::class)($settings->get('xui_host'), $settings->get('xui_user'), $settings->get('xui_pass'));
                 $inboundId = $settings->get('xui_default_inbound_id');
                 $inbound = Inbound::where('inbound_data->id', $inboundId)->first();
 

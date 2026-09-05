@@ -72,7 +72,8 @@ class VpnSettings extends Page implements HasForms
                             ->label('نوع پنل')
                             ->options([
                                 'marzban' => 'مرزبان',
-                                'xui' => 'سنایی / TX-UI',
+                                'xui' => 'X-UI قدیمی',
+                                'sanaei' => 'ثنایی (MHSanaei / 3X-UI)',
                             ])
                             ->live()
                             ->required(),
@@ -90,25 +91,25 @@ class VpnSettings extends Page implements HasForms
                                 TextInput::make('marzban_node_hostname')->label('آدرس دامنه/سرور برای کانفیگ'),
                             ]),
 
-                        Section::make('تنظیمات پنل X-UI')
-                            ->visible(fn (Get $get) => $get('panel_type') === 'xui')
+                        Section::make('تنظیمات پنل ثنایی / X-UI')
+                            ->visible(fn (Get $get) => in_array($get('panel_type'), ['xui', 'sanaei'], true))
                             ->schema([
                                 TextInput::make('xui_host')
                                     ->label('آدرس کامل پنل')
-                                    ->required(fn (Get $get): bool => $get('panel_type') === 'xui'),
+                                    ->required(fn (Get $get): bool => in_array($get('panel_type'), ['xui', 'sanaei'], true)),
                                 TextInput::make('xui_user')
                                     ->label('نام کاربری')
-                                    ->required(fn (Get $get): bool => $get('panel_type') === 'xui'),
+                                    ->required(fn (Get $get): bool => in_array($get('panel_type'), ['xui', 'sanaei'], true)),
                                 TextInput::make('xui_pass')
                                     ->label('رمز عبور')
                                     ->password()
-                                    ->required(fn (Get $get): bool => $get('panel_type') === 'xui'),
+                                    ->required(fn (Get $get): bool => in_array($get('panel_type'), ['xui', 'sanaei'], true)),
 
                                 Radio::make('xui_link_type')
                                     ->label('نوع لینک تحویلی')
                                     ->options(['single' => 'لینک تکی', 'subscription' => 'لینک سابسکریپشن'])
                                     ->default('single')
-                                    ->required(fn (Get $get): bool => $get('panel_type') === 'xui'),
+                                    ->required(fn (Get $get): bool => in_array($get('panel_type'), ['xui', 'sanaei'], true)),
 
                                 TextInput::make('xui_subscription_url_base')
                                     ->label('آدرس پایه لینک سابسکریپشن'),

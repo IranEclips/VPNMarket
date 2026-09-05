@@ -22,6 +22,7 @@ use Morilog\Jalali\Jalalian;
 use Nette\Utils\FileInfo;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use App\Services\XUIService;
+use App\Services\SanaeiService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
@@ -243,12 +244,12 @@ class OrderResource extends Resource
                                     Notification::make()->title('خطا در ارتباط با مرزبان')->body($response['detail'] ?? 'پاسخ نامعتبر.')->danger()->send();
                                     return;
                                 }
-                            } elseif ($panelType === 'xui') {
+                            } elseif (in_array($panelType, ['xui', 'sanaei'], true)) {
                                 if ($isRenewal) {
                                     Notification::make()->title('خطا')->body('تمدید خودکار برای پنل سنایی هنوز پیاده‌سازی نشده است.')->danger()->send();
                                     return;
                                 }
-                                $xuiService = new XUIService($settings->get('xui_host'), $settings->get('xui_user'), $settings->get('xui_pass'));
+                                $xuiService = new (in_array($panelType, ['sanaei'], true) ? SanaeiService::class : XUIService::class)($settings->get('xui_host'), $settings->get('xui_user'), $settings->get('xui_pass'));
                                 $defaultInboundId = $settings->get('xui_default_inbound_id');
                                 $inbound = Inbound::where('inbound_data->id', $defaultInboundId)->first();
 

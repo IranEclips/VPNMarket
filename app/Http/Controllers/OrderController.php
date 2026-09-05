@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\Transaction;
 use App\Services\MarzbanService;
 use App\Services\XUIService;
+use App\Services\SanaeiService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -225,9 +226,9 @@ class OrderController extends Controller
                         $success = true;
                     }
 
-                } elseif ($panelType === 'xui') {
+                } elseif (in_array($panelType, ['xui', 'sanaei'], true)) {
                     // پیاده‌سازی تمدید برای X-UI
-                    $xuiService = new XUIService(
+                    $xuiService = new (in_array($panelType, ['sanaei'], true) ? SanaeiService::class : XUIService::class)(
                         $settings->get('xui_host'),
                         $settings->get('xui_user'),
                         $settings->get('xui_pass')

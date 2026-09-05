@@ -32,7 +32,7 @@ class XUIService
         $this->cookieJar = new CookieJar();
     }
 
-    private function getClient(): PendingRequest
+    protected function getClient(): PendingRequest
     {
         return Http::withOptions([
             'cookies' => $this->cookieJar,
